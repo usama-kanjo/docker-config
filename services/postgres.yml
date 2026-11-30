@@ -23,3 +23,21 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    depends_on:
+      - postgres
+    ports:
+      - 7534:80
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_DEFAULT_EMAIL}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_DEFAULT_PASSWORD}
+      - PGADMIN_SETUP_EMAIL=${PGADMIN_DEFAULT_EMAIL}
+      - PGADMIN_SETUP_PASSWORD=${PGADMIN_DEFAULT_PASSWORD}
+      - PGADMIN_DISABLE_POSTFIX=True
+    volumes:
+      - ${CONTAINER_DIR}/pgadmin/data:/var/lib/pgadmin

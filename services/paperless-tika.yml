@@ -1,7 +1,0 @@
-services:
-  paperless-tika:
-    image: apache/tika:latest
-    container_name: paperless-tika
-    restart: unless-stopped
-    networks:
-      - ${NETWORK}

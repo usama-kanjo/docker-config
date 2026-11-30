@@ -40,3 +40,48 @@ services:
       - ${CONTAINER_DIR}/paperless/consume:/usr/src/paperless/consume
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
+  paperless-db:
+    image: postgres:15
+    container_name: paperless-db
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    environment:
+      - POSTGRES_DB=${PAPERLESS_DB_NAME}
+      - POSTGRES_USER=${PAPERLESS_DB_USER}
+      - POSTGRES_PASSWORD=${PAPERLESS_DB_PASSWORD}
+    volumes:
+      - ${CONTAINER_DIR}/paperless/db:/var/lib/postgresql/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${PAPERLESS_DB_USER} -d ${PAPERLESS_DB_NAME}
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  paperless-redis:
+    image: redis:7
+    container_name: paperless-redis
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    volumes:
+      - ${CONTAINER_DIR}/paperless/redis:/data
+  paperless-gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: paperless-gotenberg
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=file:///tmp/.*
+  paperless-tika:
+    image: apache/tika:latest
+    container_name: paperless-tika
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}

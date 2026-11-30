@@ -35,3 +35,24 @@ services:
     dns:
       - 127.0.0.11
       - 1.1.1.1
+  gitea-db:
+    image: postgres:15
+    container_name: gitea-db
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    environment:
+      - POSTGRES_USER=${GITEA_DB_USER}
+      - POSTGRES_PASSWORD=${GITEA_DB_PASSWORD}
+      - POSTGRES_DB=${GITEA_DB_NAME}
+    volumes:
+      - ${CONTAINER_DIR}/gitea/db:/var/lib/postgresql/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${GITEA_DB_USER} -d ${GITEA_DB_NAME}
+      interval: 5s
+      timeout: 5s
+      retries: 10

@@ -21,3 +21,19 @@ services:
       - ${DATA_DIR}/nc-data:/var/www/html/data
     user: ${PUID}:${PGID}
     hostname: nc.vs-yt.mm
+  nextcloud-db:
+    image: postgres:15
+    container_name: nextcloud-db
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    environment:
+      - POSTGRES_USER=nextcloud
+      - POSTGRES_PASSWORD=${NEXTCLOUD_DB_PASSWORD}
+      - POSTGRES_DB=nextcloud
+    volumes:
+      - ${CONTAINER_DIR}/nextcloud/db:/var/lib/postgresql/data
+      - ${CONTAINER_DIR}/nextcloud/db-backup:/var/lib/postgresql/backup
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    user: ${PUID}:${PGID}

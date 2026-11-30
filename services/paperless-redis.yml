@@ -1,9 +1,0 @@
-services:
-  paperless-redis:
-    image: redis:7
-    container_name: paperless-redis
-    restart: unless-stopped
-    networks:
-      - ${NETWORK}
-    volumes:
-      - ${CONTAINER_DIR}/paperless/redis:/data
