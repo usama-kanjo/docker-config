@@ -2,7 +2,7 @@
 
 ## Short summary (English)
 
-This repository contains a cleaned and readable Docker Compose setup. The root `docker-compose.yml` is only an index: it has `include:` entries and the shared `hs` network. The 28 services are split into 18 files under `services/`. Related services are grouped in the same file, for example `paperless.yml`, `firefly.yml`, `nextcloud.yml`, `gitea.yml`, `postgres.yml` and `n8n.yml`.
+This repository contains a cleaned and readable Docker Compose setup. The root `docker-compose.yml` is only an index: it has `include:` entries and the shared `hs` network. The 28 services are split into 18 files under `services/`. Related services are grouped in the same file, for example `paperless.yml`, `firefly.yml`, `nextcloud.yml`, `gitea.yml`, `postgres.yml` and `n8n.yml`. Immich is kept as a standalone Compose project; the Turkish section explains how to start, update and stop it separately.
 
 Secrets are stored in per-project `.env` files and are **not** committed (`.gitignore`). Long tokens, API keys and password values are not copied into this README; service names naturally appear because they document the setup. Do not merge all `.env` files into one file: several keys collide with different values (`NETWORK`, `POSTGRES_*`, `DB_PASSWORD`, `APP_KEY`, `CONTAINER_DIR`, ...). The repository is public: https://github.com/usama-kanjo/docker-config
 
@@ -141,6 +141,51 @@ Beklenen değer: `28`.
 | `proxy/` | webmin, squid-proxy | `10000`, `3128`, `8081` |
 | `tubearchivist/` | tubearchivist, archivist-redis, archivist-es, archivist-postgres | `${TA_PORT}:8000`, `${REDIS_PORT}:6379`, `${ES_PORT}:9200`, `${POSTGRES_PORT}:5432` |
 | `yourls/` | yourls, yourls-db | `8089:8080` |
+
+### Immich’i ayrı çalıştırma
+
+`immich/` ana `docker-compose.yml` include listesine dahil değildir; kendi `name: immich` projesi olarak ayrı çalışır. `immich/.env` dosyasını ve mevcut `immich_model-cache` volume’unu kullanır. Servisler `comp_hs` external network’üne bağlanır; bu network ana projedeki `hs` network’ünün `comp` proje adıyla oluşan halidir. Ana proje hiç başlatılmadıysa önce ana projeyi bir kez başlatın:
+
+```bash
+docker compose -f /mnt/srv/container/comp/docker-compose.yml up -d
+```
+
+Başlatma:
+
+```bash
+cd /mnt/srv/container/comp/immich
+docker compose up -d
+```
+
+Klasöre girmeden:
+
+```bash
+docker compose -f /mnt/srv/container/comp/immich/docker-compose.yml up -d
+```
+
+Durum ve log:
+
+```bash
+docker compose -f /mnt/srv/container/comp/immich/docker-compose.yml ps
+docker compose -f /mnt/srv/container/comp/immich/docker-compose.yml logs -f immich-server
+docker ps --filter name=immich
+```
+
+Güncelleme / yeniden başlatma:
+
+```bash
+docker compose -f /mnt/srv/container/comp/immich/docker-compose.yml pull
+docker compose -f /mnt/srv/container/comp/immich/docker-compose.yml up -d
+```
+
+Durdurma:
+
+```bash
+docker compose -f /mnt/srv/container/comp/immich/docker-compose.yml stop
+docker compose -f /mnt/srv/container/comp/immich/docker-compose.yml down
+```
+
+`down` container’ları kaldırır, verileri silmez. `down -v` volume’ları sildiği için kullanılmamalıdır. Komutları `sudo` olmadan `usama` kullanıcısıyla çalıştırın. Immich arayüzü varsayılan olarak `2283` portundadır; UFW’de bu port yalnızca `192.168.1.0/24` ağına açıktır.
 
 ## 6. `.env` yönetimi
 
