@@ -1,0 +1,23 @@
+services:
+  openwa:
+    image: ghcr.io/rmyndharis/openwa:latest
+    container_name: openwa
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    ports:
+      - ${OPENWA_PORT}:2785
+    environment:
+      - TZ=${TZ}
+      - NODE_ENV=production
+      - API_MASTER_KEY=${OPENWA_API_KEY}
+      - DATABASE_TYPE=sqlite
+      - DATABASE_NAME=/app/data/openwa.sqlite
+      - ENGINE_TYPE=${OPENWA_ENGINE_TYPE}
+      - PUPPETEER_HEADLESS=true
+      - WWEBJS_AUTH_TIMEOUT_MS=120000
+      - PUPPETEER_ARGS=--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage
+    volumes:
+      - ${CONTAINER_DIR}/openwa:/app/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro

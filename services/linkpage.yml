@@ -1,0 +1,13 @@
+services:
+  linkpage:
+    image: rhnvrm/linkpage:latest
+    container_name: linkpage
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    ports:
+      - 6081:8000
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${CONTAINER_DIR}/linkpage:/linkpage

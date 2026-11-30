@@ -1,0 +1,31 @@
+services:
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    ports:
+      - 53:53/tcp
+      - 53:53/udp
+      - 8053:80/tcp
+      - 4433:443/tcp
+    environment:
+      - TZ=${TZ}
+      - FTLCONF_webserver_api_password=${PIHOLE_API_PASSWORD}
+      - FTLCONF_dns_upstreams=8.8.8.8;8.8.4.4
+      - DNSSEC=true
+      - FTLCONF_dns_listeningMode=ALL
+      - BLOCKING_ENABLED=true
+    volumes:
+      - ${CONTAINER_DIR}/pihole/etc-pihole:/etc/pihole
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    cap_add:
+      - NET_ADMIN
+      - NET_BIND_SERVICE
+      - NET_RAW
+      - CHOWN
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1

@@ -1,0 +1,11 @@
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: npm
+    restart: always
+    network_mode: host
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${CONTAINER_DIR}/npm/data:/data
+      - ${CONTAINER_DIR}/npm/letsencrypt:/etc/letsencrypt

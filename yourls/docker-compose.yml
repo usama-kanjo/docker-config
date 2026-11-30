@@ -1,0 +1,50 @@
+services:
+  yourls-db:
+    image: mysql:8.0
+    container_name: yourls-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - yourls_db_data:/var/lib/mysql
+    networks:
+      - yourls-network
+
+  yourls:
+    image: yourls:latest
+    container_name: yourls-app
+    restart: unless-stopped
+    depends_on:
+      - yourls-db
+    env_file:
+      - .env
+    environment:
+      YOURLS_DB_HOST: ${YOURLS_DB_HOST}
+      YOURLS_DB_NAME: ${YOURLS_DB_NAME}
+      YOURLS_DB_USER: ${YOURLS_DB_USER}
+      YOURLS_DB_PASS: ${YOURLS_DB_PASS}
+      YOURLS_DB_PREFIX: ${YOURLS_DB_PREFIX}
+      YOURLS_SITE: ${YOURLS_SITE}
+      YOURLS_USER: ${YOURLS_USER}
+      YOURLS_PASS: ${YOURLS_PASS}
+      YOURLS_COOKIEKEY: ${YOURLS_COOKIEKEY}
+    volumes:
+      - yourls_data:/var/www/html
+    networks:
+      - yourls-network
+    ports:
+      - "8089:8080"
+
+volumes:
+  yourls_db_data:
+  yourls_data:
+
+networks:
+  yourls-network:
+    driver: bridge
+    name: yourls-network

@@ -1,0 +1,51 @@
+name: proxy
+
+services:
+  webmin:
+    image: slab42/bind9.18:latest
+    container_name: webmin
+    restart: unless-stopped
+    ports:
+      - "10000:10000"
+    volumes:
+      # Webmin verileri
+      - /mnt/srv/docker/cont/webmin/data:/data
+      
+      # Squid bağlantıları
+      - /mnt/srv/docker/comp/squid/conf/squid.conf:/etc/squid/squid.conf:ro
+      - /mnt/srv/docker/comp/squid/conf/logs:/var/log/squid:rw
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    
+    environment:
+      - TZ=${TZ}
+      - ROOT_PASSWORD=${WEBMIN_ROOT_PASSWORD}   # Webmin root şifresi
+      - WEBMIN_ENABLED=true
+    networks:
+      - ${NETWORK}
+# =====================================
+  squid-proxy:
+    image: sameersbn/squid:latest
+    container_name: squid-proxy
+    networks:
+      - ${NETWORK}
+    restart: unless-stopped
+    ports:
+      - "3128:3128"     # Proxy portu (istemciler bu portu kullanacak)
+      - "8081:80"       # Web arayüzü (8080 dolu olduğu için 8081 kullandık)
+    volumes:
+      - ${CONTAINER_DIR}/squid/config:/etc/squid
+      - ${CONTAINER_DIR}/squid/logs:/var/log/squid
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - TZ=${TZ}
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+      - 192.168.1.58
+
+
+networks:
+  comp_proxy:    
+    driver: bridge              # Dış ağ (mevcut ağınız)
+    

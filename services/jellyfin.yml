@@ -1,0 +1,21 @@
+services:
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin
+    container_name: jellyfin
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    ports:
+      - 8096:8096
+      - 8920:8920
+      - 7359:7359/udp
+      - 1900:1900/udp
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - JELLYFIN_PublishedServerUrl=http://${My_server_local}:8096
+    volumes:
+      - ${CONTAINER_DIR}/jellyfin/config:/config
+      - ${DATA_DIR}/media:/data/media
+      - ${CONTAINER_DIR}/tubearchivist/media:/media/youtube:ro

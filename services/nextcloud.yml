@@ -1,0 +1,23 @@
+services:
+  nextcloud:
+    image: nextcloud:25
+    container_name: nextcloud
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    depends_on:
+      - nextcloud-db
+    ports:
+      - 8080:80
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=nextcloud
+      - POSTGRES_PASSWORD=${NEXTCLOUD_DB_PASSWORD}
+      - POSTGRES_HOST=nextcloud-db
+      - NEXTCLOUD_TRUSTED_DOMAINS=localhost nextcloud ${My_server_local}:8080 nc.vs-yt.mm *.vs-yt.mm
+    volumes:
+      - ${CONTAINER_DIR}/nextcloud/html:/var/www/html
+      - ${DATA_DIR}/nc-data:/var/www/html/data
+    user: ${PUID}:${PGID}
+    hostname: nc.vs-yt.mm

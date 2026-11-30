@@ -1,0 +1,26 @@
+services:
+  firefly:
+    image: fireflyiii/core:latest
+    container_name: firefly
+    restart: unless-stopped
+    networks:
+      - ${NETWORK}
+    depends_on:
+      firefly-db:
+        condition: service_healthy
+    ports:
+      - 7388:8080
+    environment:
+      - APP_KEY=${APP_KEY}
+      - APP_URL=${APP_URL}
+      - DB_CONNECTION=mysql
+      - DB_HOST=firefly-db
+      - DB_PORT=3306
+      - DB_DATABASE=firefly
+      - DB_USERNAME=firefly
+      - DB_PASSWORD=${DB_PASSWORD}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES}
+    volumes:
+      - ${CONTAINER_DIR}/firefly/upload:/var/www/html/storage/upload
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro

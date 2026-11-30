@@ -1,0 +1,36 @@
+include:
+  - services/portainer.yml
+  - services/nextcloud.yml
+  - services/nextcloud-db.yml
+  - services/jellyfin.yml
+  - services/syncthing.yml
+  - services/homarr.yml
+  - services/mongodb.yml
+  - services/postgres.yml
+  - services/pgadmin.yml
+  - services/npm.yml
+  - services/pihole.yml
+  - services/ntfy.yml
+  - services/paperless.yml
+  - services/paperless-db.yml
+  - services/paperless-redis.yml
+  - services/paperless-gotenberg.yml
+  - services/paperless-tika.yml
+  - services/linkding.yml
+  - services/gitea.yml
+  - services/gitea-db.yml
+  - services/n8n.yml
+  - services/openwa.yml
+  - services/ollama.yml
+  - services/firefly.yml
+  - services/firefly-db.yml
+  - services/uptime-kuma.yml
+  - services/linkpage.yml
+  - services/vaultwarden.yml
+
+networks:
+  hs:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.14.4.0/24

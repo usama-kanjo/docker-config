@@ -1,0 +1,22 @@
+services:
+  cloudflared-1:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    network_mode: host
+    dns:
+      - 1.1.1.1
+      - 1.0.0.1
+    command: tunnel --no-autoupdate --protocol http2 run --token ${TUNNEL_TOKEN}
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+
+  cloudflared-2:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    network_mode: host
+    dns:
+      - 1.1.1.1
+      - 1.0.0.1
+    command: tunnel --no-autoupdate --protocol http2 run --token ${TUNNEL_TOKEN}
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}

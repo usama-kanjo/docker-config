@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  tubearchivist:
+    container_name: tubearchivist
+    image: bbilly1/tubearchivist:latest
+    restart: always
+    ports:
+      - "${TA_PORT}:8000"
+    volumes:
+      - ${MEDIA_PATH}:/youtube
+      - ${CACHE_PATH}:/cache
+    environment:
+      - ES_URL=http://archivist-es:9200
+      - REDIS_CON=redis://:${REDIS_PASSWORD}@archivist-redis:${REDIS_PORT}  
+      - TA_HOST=${TA_HOST}
+      - TA_USERNAME=${TA_USERNAME}
+      - TA_PASSWORD=${TA_PASSWORD}
+      - TA_TIMEZONE=${TA_TIMEZONE}
+      - ELASTIC_PASSWORD=${ES_PASSWORD}
+      - TZ=${TA_TIMEZONE}
+      - HOST_UID=${HOST_UID}           # Eklendi
+      - HOST_GID=${HOST_GID}           # Eklendi
+    depends_on:
+      - archivist-es
+      - archivist-redis
+      - archivist-postgres
+    networks:
+      - tubearchivist-network
+
+  archivist-redis:
+    image: redis/redis-stack-server:latest
+    container_name: tubearchivist-redis
+    restart: always
+    ports:
+      - "${REDIS_PORT}:6379"
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    volumes:
+      - /mnt/srv/docker/cont/tubearchivist/redis:/data
+    networks:
+      - tubearchivist-network
+
+  archivist-es:
+    image: bbilly1/tubearchivist-es:latest
+    container_name: tubearchivist-es
+    restart: always
+    environment:
+      - "ES_JAVA_OPTS=-Xms1g -Xms1g"
+      - "xpack.security.enabled=true"
+      - "xpack.security.authc.api_key.enabled=true"
+      - "ELASTIC_PASSWORD=${ES_PASSWORD}"
+      - "ELASTIC_USERNAME=${ES_USER}"
+      - "discovery.type=single-node"
+      - "path.repo=/usr/share/elasticsearch/data/snapshot"
+    ports:
+      - "${ES_PORT}:9200"
+    volumes:
+      - /mnt/srv/docker/cont/tubearchivist/es:/usr/share/elasticsearch/data
+    networks:
+      - tubearchivist-network
+
+  archivist-postgres:
+    image: postgres:15
+    container_name: tubearchivist-postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - /mnt/srv/docker/cont/tubearchivist/postgres:/var/lib/postgresql/data
+    networks:
+      - tubearchivist-network
+
+networks:
+  tubearchivist-network:
+    driver: bridge
