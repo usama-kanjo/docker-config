@@ -15,7 +15,7 @@ include:
   - services/n8n.yml
   - services/firefly.yml
   - services/uptime-kuma.yml
-  - services/linkpage.yml
+#  - services/linkpage.yml
   - services/vaultwarden.yml
 
 networks:
